@@ -1,0 +1,36 @@
+# Local deletion staging (safe to remove once emptied)
+_to_delete/
+
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build / framework caches (also inside the reference module)
+.svelte-kit/
+.wrangler/
+build/
+dist/
+.vercel/
+
+# Env & secrets
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+
+# Wrangler config holds account-specific ids, domains and secrets. Commit only
+# the sanitized template — copy it to wrangler.jsonc locally (see README).
+wrangler.jsonc
+!wrangler.example.jsonc
+
+# Generated Cloudflare types
+worker-configuration.d.ts
+
+# OS / editor
+.DS_Store
+*.log
+
+# Local DB GUI tool config (machine-specific paths)
+.devdbrc

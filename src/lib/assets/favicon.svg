@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320">
+  <title>Tenet</title>
+  <!-- Paper tile so the mark's #111 squares stay visible on dark browser chrome -->
+  <rect width="320" height="320" rx="64" fill="#f1ebe4" />
+  <g shape-rendering="crispEdges">
+    <!-- Top row -->
+    <rect x="52" y="52" width="64" height="64" fill="#111111" />
+    <rect x="128" y="52" width="64" height="64" fill="#D21283" />
+    <rect x="204" y="52" width="64" height="64" fill="#111111" />
+    <!-- Center -->
+    <rect x="128" y="128" width="64" height="64" fill="#111111" />
+    <!-- Bottom row -->
+    <rect x="52" y="204" width="64" height="64" fill="#111111" />
+    <rect x="128" y="204" width="64" height="64" fill="#D21283" />
+    <rect x="204" y="204" width="64" height="64" fill="#111111" />
+  </g>
+</svg>

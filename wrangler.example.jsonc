@@ -1,0 +1,149 @@
+{
+	// ─────────────────────────────────────────────────────────────────────────
+	// Copy this file to `wrangler.jsonc` and fill in the values for your own
+	// Cloudflare account. `wrangler.jsonc` is gitignored so your database ids,
+	// secrets and domains never land in the repo.
+	//
+	//   cp wrangler.example.jsonc wrangler.jsonc
+	//   pnpm cf-typegen        # regenerate worker-configuration.d.ts
+	//
+	// Never commit real secrets. `BETTER_AUTH_SECRET` and any OAuth secret should
+	// be set as Wrangler secrets in production:
+	//   npx wrangler secret put BETTER_AUTH_SECRET --env production
+	// ─────────────────────────────────────────────────────────────────────────
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "tenet",
+	"compatibility_date": "2025-05-05",
+	"compatibility_flags": ["nodejs_compat"],
+	"main": ".svelte-kit/cloudflare/_worker.js",
+	"assets": {
+		"binding": "ASSETS",
+		"directory": ".svelte-kit/cloudflare"
+	},
+	"observability": {
+		"enabled": true
+	},
+	// Create with: npx wrangler d1 create tenet-db
+	// then paste the returned database_id below.
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "tenet-db",
+			"database_id": "REPLACE_WITH_YOUR_D1_DATABASE_ID",
+			"migrations_dir": "migrations"
+		}
+	],
+	// Create with: npx wrangler r2 bucket create tenet-r2
+	"r2_buckets": [
+		{
+			"binding": "R2",
+			"bucket_name": "tenet-r2"
+		}
+	],
+	// Cloudflare Email Sending. The `from` domain (EMAIL_FROM) must be onboarded:
+	//   npx wrangler email sending enable yourdomain.com
+	// `remote: true` proxies local dev sends to the real service so verification /
+	// reset / invitation mail actually arrives while developing.
+	"send_email": [
+		{
+			"name": "EMAIL",
+			"remote": true
+		}
+	],
+	// Single background-task queue. `TASK_QUEUE` (producer) is written to by
+	// `enqueueTask()`; the consumer routes each message to its handler by `type`
+	// (src/lib/server/queue). Create it once with:
+	//   npx wrangler queues create tenet-tasks
+	// The consumer runs under `wrangler dev` / when deployed — not under plain
+	// `vite dev` (which has the producer binding but no consumer).
+	"queues": {
+		"producers": [
+			{
+				"binding": "TASK_QUEUE",
+				"queue": "tenet-tasks"
+			}
+		],
+		"consumers": [
+			{
+				"queue": "tenet-tasks",
+				"max_batch_size": 10,
+				"max_batch_timeout": 5,
+				"max_retries": 3
+			}
+		]
+	},
+	"vars": {
+		"MODE": "development",
+		// Dev-only default. Generate your own with `openssl rand -base64 32` and set
+		// the production value as a secret: `npx wrangler secret put BETTER_AUTH_SECRET`
+		"BETTER_AUTH_SECRET": "REPLACE_WITH_A_RANDOM_32_BYTE_BASE64_STRING",
+		"BETTER_AUTH_URL": "http://localhost:5173",
+		// Empty in dev -> file URLs fall back to the request origin. Set to your
+		// R2/CDN domain in production.
+		"R2_BASE_URL": "",
+		// Public source repo. Surfaced as the "GitHub" link on the landing page.
+		// Empty -> the link is hidden.
+		"GITHUB_URL": "",
+		// Transactional From. The domain part MUST be an onboarded Email Sending
+		// domain. EMAIL_FROM_NAME is the display name.
+		"EMAIL_FROM": "noreply@yourdomain.com",
+		"EMAIL_FROM_NAME": "Tenet",
+		// Google OAuth. Empty -> the Google button is hidden until set. In production
+		// set the secret with `npx wrangler secret put GOOGLE_CLIENT_SECRET`; never
+		// commit a real client secret.
+		"GOOGLE_CLIENT_ID": "",
+		"GOOGLE_CLIENT_SECRET": ""
+	},
+	"env": {
+		"production": {
+			"name": "tenet-production",
+			"vars": {
+				"MODE": "production",
+				"BETTER_AUTH_URL": "https://tenet.yourdomain.com",
+				"R2_BASE_URL": "https://cdn.yourdomain.com",
+				"GITHUB_URL": "",
+				"EMAIL_FROM": "noreply@yourdomain.com",
+				"EMAIL_FROM_NAME": "Tenet",
+				"GOOGLE_CLIENT_ID": "",
+				"GOOGLE_CLIENT_SECRET": ""
+			},
+			"send_email": [
+				{
+					"name": "EMAIL",
+					"remote": true,
+					"allowed_sender_addresses": ["noreply@yourdomain.com"]
+				}
+			],
+			"queues": {
+				"producers": [
+					{
+						"binding": "TASK_QUEUE",
+						"queue": "tenet-tasks-prod"
+					}
+				],
+				"consumers": [
+					{
+						"queue": "tenet-tasks-prod",
+						"max_batch_size": 10,
+						"max_batch_timeout": 5,
+						"max_retries": 3
+					}
+				]
+			},
+			"d1_databases": [
+				{
+					"binding": "DB",
+					"database_name": "tenet-db-prod",
+					"database_id": "REPLACE_WITH_YOUR_PROD_D1_DATABASE_ID",
+					"migrations_dir": "migrations"
+				}
+			],
+			"r2_buckets": [
+				{
+					"binding": "R2",
+					"bucket_name": "tenet-r2-prod"
+				}
+			]
+		}
+	}
+}

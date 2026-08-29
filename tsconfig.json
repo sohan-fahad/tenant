@@ -1,0 +1,30 @@
+{
+	"extends": "./.svelte-kit/tsconfig.json",
+	"compilerOptions": {
+		"rewriteRelativeImportExtensions": true,
+		"allowJs": true,
+		"checkJs": true,
+		"esModuleInterop": true,
+		"forceConsistentCasingInFileNames": true,
+		"resolveJsonModule": true,
+		"skipLibCheck": true,
+		"sourceMap": true,
+		"strict": true,
+		"moduleResolution": "bundler",
+		// needed for type-checking src/lib/server/api, which uses legacy decorators
+		// for its @wilt/core modules/controllers
+		"experimentalDecorators": true,
+		"emitDecoratorMetadata": true,
+		// makes the `cloudflare:test` ambient module available to
+		// src/lib/server/api/**/*.test.ts
+		"types": ["@cloudflare/vitest-pool-workers/types", "@cloudflare/workers-types"]
+		// No "paths" here on purpose: $lib/$app come from the generated
+		// .svelte-kit/tsconfig.json and @app/* from `kit.alias` in svelte.config.js.
+		// Redeclaring them locally overrides SvelteKit's own paths and makes it warn.
+	}
+	// Path aliases are handled by https://svelte.dev/docs/kit/configuration#alias
+	// except $lib which is handled by https://svelte.dev/docs/kit/configuration#files
+	//
+	// To make changes to top-level options such as include and exclude, we recommend extending
+	// the generated config; see https://svelte.dev/docs/kit/configuration#typescript
+}

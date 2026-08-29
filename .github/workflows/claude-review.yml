@@ -1,0 +1,34 @@
+name: Claude Review
+
+on:
+  pull_request:
+    types: [opened, synchronize]
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          # Sonnet for routine reviews; drop this line to use the account default.
+          claude_args: '--model claude-sonnet-4-5'
+          prompt: |
+            Review this PR against CLAUDE.md and the spec it links in docs/specs/.
+            Flag, most-severe first: security issues, logic errors, missing error
+            handling, missing tests for the acceptance criteria, and any deviation
+            from the root item slice (structure, naming, DI, thin routes, typed
+            exceptions, cuid2 PKs, relations placement). For richer list/form pages,
+            compare the RxJS/ViewModel boundary in examples/reference-module/.
+            Post findings inline with file, line, and the fix. Do not approve if any
+            check is red.

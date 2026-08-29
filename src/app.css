@@ -1,0 +1,163 @@
+@import 'tailwindcss';
+
+/* Dark-by-class: `dark:` utilities key off the `.dark` class on <html>, which
+   is always present (see app.html + ModeWatcher defaultMode="dark"). The whole
+   app is committed to the landing page's warm-ink theme. */
+@custom-variant dark (&:is(.dark *));
+
+/* ── Tenet design tokens — the landing "warm-ink + magenta" system ───────────
+ * The public landing page (`.landing` in landing.css) ships a dark, warm near-
+ * black theme accented by the logo magenta (#d21283). These tokens port that
+ * same palette onto the shadcn-svelte token contract so every component — auth
+ * cards, the dashboard, tables, dialogs, the sidebar — inherits the landing
+ * look automatically. Values are `H S% L%` (optionally `/ alpha`) consumed as
+ * `hsl(var(--token))`. Hairline borders use fg-at-low-alpha, mirroring the
+ * landing's "rules, not cards" divider style. */
+:root {
+	--background: 330 8% 5%;
+	/* ink #0d0b0c */
+	--foreground: 27 24% 90%;
+	/* fg #ece6e1 */
+	--card: 330 10% 7%;
+	/* ink-raise #151113 */
+	--card-foreground: 27 24% 90%;
+	--popover: 330 10% 8%;
+	--popover-foreground: 27 24% 90%;
+	--primary: 325 84% 45%;
+	/* accent #d21283 magenta */
+	--primary-foreground: 0 0% 100%;
+	--secondary: 330 8% 14%;
+	--secondary-foreground: 27 24% 90%;
+	--muted: 330 8% 12%;
+	--muted-foreground: 27 9% 63%;
+	/* fg-dim #a79f98 */
+	--accent: 324 30% 16%;
+	/* subtle magenta-tinted hover surface (echoes the permission-cell hover) */
+	--accent-foreground: 327 100% 85%;
+	--destructive: 0 72% 51%;
+	--destructive-foreground: 0 0% 100%;
+	--border: 27 24% 90% / 0.1;
+	/* fg hairline ~9% — landing --line */
+	--input: 27 24% 90% / 0.15;
+	--ring: 327 100% 73%;
+	/* accent-text #ff74c1 — landing focus ring */
+	--radius: 0.625rem;
+
+	/* Sidebar — deepest warm-ink sink, so the rail reads below the content */
+	--sidebar-background: 330 12% 4%;
+	/* ink-sink #090708 */
+	--sidebar-foreground: 27 9% 63%;
+	--sidebar-primary: 325 84% 45%;
+	--sidebar-primary-foreground: 0 0% 100%;
+	--sidebar-accent: 27 24% 90% / 0.06;
+	--sidebar-accent-foreground: 27 24% 90%;
+	--sidebar-border: 27 24% 90% / 0.08;
+	--sidebar-ring: 327 100% 73%;
+}
+
+/* ── Tailwind v4 theme mapping ───────────────────────────────────────────── */
+@theme inline {
+	--color-background: hsl(var(--background));
+	--color-foreground: hsl(var(--foreground));
+	--color-card: hsl(var(--card));
+	--color-card-foreground: hsl(var(--card-foreground));
+	--color-popover: hsl(var(--popover));
+	--color-popover-foreground: hsl(var(--popover-foreground));
+	--color-primary: hsl(var(--primary));
+	--color-primary-foreground: hsl(var(--primary-foreground));
+	--color-secondary: hsl(var(--secondary));
+	--color-secondary-foreground: hsl(var(--secondary-foreground));
+	--color-muted: hsl(var(--muted));
+	--color-muted-foreground: hsl(var(--muted-foreground));
+	--color-accent: hsl(var(--accent));
+	--color-accent-foreground: hsl(var(--accent-foreground));
+	--color-destructive: hsl(var(--destructive));
+	--color-destructive-foreground: hsl(var(--destructive-foreground));
+	--color-border: hsl(var(--border));
+	--color-input: hsl(var(--input));
+	--color-ring: hsl(var(--ring));
+	--color-sidebar: hsl(var(--sidebar-background));
+	--color-sidebar-foreground: hsl(var(--sidebar-foreground));
+	--color-sidebar-primary: hsl(var(--sidebar-primary));
+	--color-sidebar-primary-foreground: hsl(var(--sidebar-primary-foreground));
+	--color-sidebar-accent: hsl(var(--sidebar-accent));
+	--color-sidebar-accent-foreground: hsl(var(--sidebar-accent-foreground));
+	--color-sidebar-border: hsl(var(--sidebar-border));
+	--color-sidebar-ring: hsl(var(--sidebar-ring));
+	--radius-sm: calc(var(--radius) - 4px);
+	--radius-md: calc(var(--radius) - 2px);
+	--radius-lg: var(--radius);
+	--radius-xl: calc(var(--radius) + 4px);
+
+	/* Landing typefaces — IBM Plex Sans (body), Fraunces (display), IBM Plex
+	   Mono (code/labels). Loaded in app.html. */
+	--font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+	--font-serif: 'Fraunces', Georgia, 'Times New Roman', serif;
+	--font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', 'Menlo', monospace;
+}
+
+/* ── Base ────────────────────────────────────────────────────────────────── */
+* {
+	border-color: hsl(var(--border));
+}
+
+body {
+	background-color: hsl(var(--background));
+	color: hsl(var(--foreground));
+	font-family: var(--font-sans);
+	-webkit-font-smoothing: antialiased;
+	text-rendering: optimizeLegibility;
+}
+
+/* Editorial serif headings — the landing's display voice, everywhere. Utility
+   classes on individual headings (font-semibold, text-*) still win over these. */
+h1,
+h2,
+h3 {
+	font-family: var(--font-serif);
+	font-optical-sizing: auto;
+	letter-spacing: -0.015em;
+}
+
+/* ── Motion ──────────────────────────────────────────────────────────────── */
+/* Validation messages mount fresh the moment a field turns invalid, so this
+   plays once as the text appears. Applied by the form `FieldErrors` component
+   and the inline auth error banners. Disabled under reduced-motion. */
+@keyframes field-error-in {
+	from {
+		opacity: 0;
+		transform: translateY(-3px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+.field-error {
+	animation: field-error-in 0.18s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.field-error {
+		animation: none;
+	}
+}
+
+::-webkit-scrollbar {
+	width: 5px;
+	height: 5px;
+}
+
+::-webkit-scrollbar-track {
+	background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+	background: hsl(27 24% 90% / 0.16);
+	border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+	background: hsl(27 24% 90% / 0.28);
+}

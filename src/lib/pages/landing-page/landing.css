@@ -1,0 +1,318 @@
+/*
+ * Landing-only design system. Scoped under `.landing` so it never touches the
+ * indigo dashboard tokens in app.css. A committed dark, warm-ink marketing
+ * theme built around the product's permission-grid motif and the logo's
+ * magenta (#d21283). Imported by landing-page.svelte, so it ships only with
+ * the public route — the dashboard keeps Inter + its own palette.
+ */
+
+.landing {
+	/* Surfaces — warm near-black, not blue-black */
+	--ink: #0d0b0c;
+	--ink-raise: #151113;
+	--ink-sink: #090708;
+	--paper: #f1ebe4;
+
+	/* Ink text ramp */
+	--fg: #ece6e1;
+	--fg-dim: #a79f98;
+	--fg-faint: #6f6862;
+
+	/* Hairlines — cards are banned, rules do the dividing */
+	--line: color-mix(in oklab, #ece6e1 9%, transparent);
+	--line-2: color-mix(in oklab, #ece6e1 16%, transparent);
+
+	/* The one accent. Links, primary CTA, active permission cells — nowhere else. */
+	--accent: #d21283;
+	--accent-strong: #ec1c96;
+	--accent-text: #ff74c1;
+	--accent-soft: color-mix(in oklab, #d21283 18%, transparent);
+
+	/* Status hues for invite/badges — muted, not neon */
+	--ok: #46c58c;
+	--pending: #d8a63c;
+	--revoked: #b06a5f;
+
+	--font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+	--font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+	--font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', 'Menlo', monospace;
+
+	--r: 10px;
+	--r-sm: 6px;
+	--maxw: 1120px;
+
+	min-height: 100dvh;
+	background-color: var(--ink);
+	color: var(--fg);
+	font-family: var(--font-sans);
+	font-size: 16px;
+	line-height: 1.6;
+	-webkit-font-smoothing: antialiased;
+	text-rendering: optimizeLegibility;
+}
+
+/* ── Layout helpers ─────────────────────────────────────────────── */
+.landing .container {
+	width: 100%;
+	max-width: var(--maxw);
+	margin-inline: auto;
+	padding-inline: 24px;
+}
+.landing .section {
+	padding-block: clamp(4rem, 9vw, 8rem);
+	border-top: 1px solid var(--line);
+}
+.landing .measure {
+	max-width: 34em;
+}
+
+/* Sparse permission-grid lattice, used behind the hero only. Subtle, flat —
+   no mesh, no orbs. */
+.landing .lattice {
+	background-image:
+		linear-gradient(to right, var(--line) 1px, transparent 1px),
+		linear-gradient(to bottom, var(--line) 1px, transparent 1px);
+	background-size: 56px 56px;
+	background-position: center;
+	-webkit-mask-image: radial-gradient(ellipse 90% 70% at 70% 30%, #000 30%, transparent 78%);
+	mask-image: radial-gradient(ellipse 90% 70% at 70% 30%, #000 30%, transparent 78%);
+}
+
+/* ── Type ───────────────────────────────────────────────────────── */
+.landing .display {
+	font-family: var(--font-display);
+	font-weight: 500;
+	letter-spacing: -0.02em;
+	line-height: 1.02;
+	font-optical-sizing: auto;
+}
+.landing .mono {
+	font-family: var(--font-mono);
+	font-feature-settings: 'zero' 1;
+}
+.landing .eyebrow {
+	font-family: var(--font-mono);
+	font-size: 0.75rem;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	color: var(--accent-text);
+}
+.landing .section-title {
+	font-family: var(--font-display);
+	font-weight: 500;
+	letter-spacing: -0.02em;
+	line-height: 1.05;
+	font-size: clamp(1.9rem, 4vw, 2.9rem);
+	color: var(--fg);
+}
+.landing .lede {
+	color: var(--fg-dim);
+	font-size: clamp(1rem, 1.3vw, 1.125rem);
+}
+.landing .dim {
+	color: var(--fg-dim);
+}
+.landing .faint {
+	color: var(--fg-faint);
+}
+.landing .accent {
+	color: var(--accent-text);
+}
+.landing a.link {
+	color: var(--accent-text);
+	text-decoration: none;
+	border-bottom: 1px solid color-mix(in oklab, var(--accent-text) 40%, transparent);
+	transition: border-color 0.15s ease;
+}
+.landing a.link:hover {
+	border-bottom-color: var(--accent-text);
+}
+
+/* ── Permission chips + slugs ───────────────────────────────────── */
+.landing .chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4rem;
+	font-family: var(--font-mono);
+	font-size: 0.8125rem;
+	line-height: 1;
+	padding: 0.4rem 0.6rem;
+	border: 1px solid var(--line-2);
+	border-radius: var(--r-sm);
+	color: var(--fg-dim);
+	background: var(--ink-raise);
+	transition:
+		color 0.16s ease,
+		border-color 0.16s ease,
+		background 0.16s ease;
+}
+.landing .chip:hover,
+.landing .chip.is-on {
+	color: var(--fg);
+	border-color: color-mix(in oklab, var(--accent) 55%, transparent);
+	background: var(--accent-soft);
+}
+.landing .chip .res {
+	color: var(--accent-text);
+}
+
+/* ── Buttons (custom — the accent CTA fights the indigo Button primary) ── */
+.landing .lnd-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.5rem;
+	height: 2.75rem;
+	padding-inline: 1.15rem;
+	border-radius: var(--r-sm);
+	font-weight: 500;
+	font-size: 0.95rem;
+	line-height: 1;
+	cursor: pointer;
+	white-space: nowrap;
+	border: 1px solid transparent;
+	transition:
+		background 0.16s ease,
+		border-color 0.16s ease,
+		color 0.16s ease,
+		transform 0.16s ease;
+}
+.landing .lnd-btn--sm {
+	height: 2.25rem;
+	padding-inline: 0.85rem;
+	font-size: 0.875rem;
+}
+.landing .lnd-btn--primary {
+	background: var(--accent);
+	color: #fff;
+}
+.landing .lnd-btn--primary:hover {
+	background: var(--accent-strong);
+}
+.landing .lnd-btn--outline {
+	border-color: var(--line-2);
+	color: var(--fg);
+}
+.landing .lnd-btn--outline:hover {
+	border-color: color-mix(in oklab, var(--fg) 45%, transparent);
+	background: color-mix(in oklab, var(--fg) 5%, transparent);
+}
+.landing .lnd-btn--ghost {
+	color: var(--fg-dim);
+}
+.landing .lnd-btn--ghost:hover {
+	color: var(--fg);
+}
+
+/* ── Status badges (orgs section) ───────────────────────────────── */
+.landing .badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4rem;
+	font-family: var(--font-mono);
+	font-size: 0.72rem;
+	letter-spacing: 0.02em;
+	text-transform: uppercase;
+	padding: 0.25rem 0.55rem;
+	border-radius: 999px;
+	border: 1px solid currentColor;
+}
+.landing .badge .dot {
+	width: 0.4rem;
+	height: 0.4rem;
+	border-radius: 999px;
+	background: currentColor;
+}
+.landing .badge--accepted {
+	color: var(--ok);
+}
+.landing .badge--pending {
+	color: var(--pending);
+}
+.landing .badge--revoked {
+	color: var(--revoked);
+}
+.landing .badge--expired {
+	color: var(--fg-faint);
+}
+
+/* ── Logo tile — the mark's #111 squares need a light backing on dark ── */
+.landing .logo-tile {
+	display: grid;
+	place-items: center;
+	width: 2rem;
+	height: 2rem;
+	padding: 0.28rem;
+	border-radius: var(--r-sm);
+	background: var(--paper);
+}
+.landing .logo-tile img {
+	width: 100%;
+	height: 100%;
+	display: block;
+}
+
+/* ── Motion ─────────────────────────────────────────────────────── */
+@keyframes lnd-rise {
+	from {
+		opacity: 0;
+		transform: translateY(12px);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+.landing .rise {
+	opacity: 0;
+	animation: lnd-rise 0.55s cubic-bezier(0.22, 0.68, 0.2, 1) forwards;
+	animation-delay: var(--rise-delay, 0ms);
+}
+.landing .reveal {
+	opacity: 0;
+	transform: translateY(16px);
+	transition:
+		opacity 0.6s cubic-bezier(0.22, 0.68, 0.2, 1) var(--reveal-delay, 0ms),
+		transform 0.6s cubic-bezier(0.22, 0.68, 0.2, 1) var(--reveal-delay, 0ms);
+}
+.landing .reveal.is-visible {
+	opacity: 1;
+	transform: none;
+}
+
+/* ── Accessibility ──────────────────────────────────────────────── */
+.landing :where(a, button, [tabindex]):focus-visible {
+	outline: 2px solid var(--accent-text);
+	outline-offset: 2px;
+	border-radius: 4px;
+}
+.skip-link {
+	position: fixed;
+	top: 0.75rem;
+	left: 0.75rem;
+	z-index: 60;
+	padding: 0.5rem 0.9rem;
+	border-radius: var(--r-sm);
+	background: var(--accent);
+	color: #fff;
+	font-size: 0.875rem;
+	transform: translateY(-160%);
+	transition: transform 0.18s ease;
+}
+.skip-link:focus {
+	transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.landing .rise,
+	.landing .reveal,
+	.landing .reveal.is-visible {
+		animation: none !important;
+		transition: none !important;
+		opacity: 1 !important;
+		transform: none !important;
+	}
+	.skip-link {
+		transition: none;
+	}
+}

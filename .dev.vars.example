@@ -1,0 +1,12 @@
+# Copy to .dev.vars for local development (gitignored).
+BETTER_AUTH_SECRET="a-long-random-string"
+BETTER_AUTH_URL="http://localhost:5173"
+
+# Cloudflare Email Sending — from address must be on an onboarded domain.
+#   npx wrangler email sending enable yourdomain.com
+EMAIL_FROM="auth@yourdomain.com"
+EMAIL_FROM_NAME="SaaS Starter"
+
+# Google OAuth (authorized redirect: {BETTER_AUTH_URL}/api/auth/callback/google)
+GOOGLE_CLIENT_ID=""
+GOOGLE_CLIENT_SECRET=""
